@@ -9,31 +9,34 @@
         
         .controls { 
             max-width: 1000px; margin: 0 auto 20px auto; 
-            background: white; padding: 20px; border-radius: 8px; 
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            background: white; padding: 25px; border-radius: 8px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
         }
         @media print { .controls { display: none; } }
+
+        /* Profile Section Styling */
+        .profile-actions {
+            background: #f9f9f9; padding: 15px; border-radius: 6px;
+            margin-bottom: 20px; border: 1px solid #ddd;
+            display: flex; gap: 10px; align-items: center;
+        }
+        .btn-small { padding: 8px 15px; font-size: 14px; width: auto; margin: 0; background: #555; }
+        .btn-save { background: #2e7d32; }
+        .btn-clear { background: #757575; }
 
         .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
         .setting-row { display: flex; gap: 20px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
         .slider-group { display: flex; flex-direction: column; gap: 2px; }
-        textarea { width: 100%; height: 100px; font-family: monospace; box-sizing: border-box; }
-        
-        /* Updated Button Styles */
+        textarea { width: 100%; height: 100px; font-family: monospace; box-sizing: border-box; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        input[type="text"] { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+
         button { 
-            background: #d32f2f; 
-            color: white; 
-            padding: 18px; 
-            width: 100%; 
-            border: none; 
-            border-radius: 4px;
-            cursor: pointer; 
-            font-size: 20px; 
-            margin-top: 15px; 
-            font-weight: bold; 
-            transition: background 0.2s;
+            background: #d32f2f; color: white; padding: 18px; 
+            width: 100%; border: none; border-radius: 4px;
+            cursor: pointer; font-size: 20px; margin-top: 15px; 
+            font-weight: bold; transition: background 0.2s;
         }
-        button:hover { background: #b71c1c; }
+        button:hover { opacity: 0.9; }
 
         #page-container {
             width: 14in; height: 8.5in;
@@ -59,57 +62,20 @@
         }
 
         .card-content { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100%; }
-
-        .school-header { 
-            text-align: center; font-size: 28pt; font-weight: 900; 
-            margin-bottom: 5px; text-transform: uppercase;
-            -webkit-text-stroke-width: 1.5px;
-        }
-        
+        .school-header { text-align: center; font-size: 28pt; font-weight: 900; margin-bottom: 5px; text-transform: uppercase; -webkit-text-stroke-width: 1.5px; }
         .lineup-table { width: 100%; border-collapse: collapse; margin-bottom: 5px; table-layout: fixed; }
-        .lineup-table th { 
-            border: 1.5px solid #000; 
-            font-size: 10pt; height: 24px; padding: 0 4px; 
-            font-weight: bold; 
-        }
+        .lineup-table th { border: 1.5px solid #000; font-size: 10pt; height: 24px; padding: 0 4px; font-weight: bold; }
         .lineup-table td { border: 1.5px solid #000; font-size: 10pt; height: 24px; padding: 0 4px; }
-        
         .col-num { width: 25px; text-align: center; font-weight: bold; }
         .col-pos { width: 35px; text-align: center; font-weight: bold; } 
-
         .section-label { font-size: 10pt; font-weight: bold; text-align: center; margin-top: 5px; }
         .coaches-list { display: grid; grid-template-columns: 1fr 1fr; margin: 2px 0; line-height: 1.1; }
         
-        .roster-wrapper {
-            display: flex;
-            justify-content: center;
-            flex-grow: 1;
-        }
+        .roster-wrapper { display: flex; justify-content: center; flex-grow: 1; }
+        .roster-area { display: flex; flex-direction: column; flex-wrap: wrap; justify-content: flex-start; align-content: flex-start; margin-top: 2px; max-height: 265px; line-height: 1.1; width: 100%; }
+        .roster-player { width: 32%; white-space: nowrap; padding: 0 8px; box-sizing: border-box; }
 
-        .roster-area {
-            display: flex;
-            flex-direction: column;
-            flex-wrap: wrap;
-            justify-content: flex-start;
-            align-content: flex-start;
-            margin-top: 2px;
-            max-height: 265px; 
-            line-height: 1.1;
-            width: 100%;
-        }
-        
-        .roster-player { 
-            width: 32%; 
-            white-space: nowrap; 
-            padding: 0 8px;
-            box-sizing: border-box;
-        }
-
-        .footer { 
-            margin-top: auto; font-size: 10pt; 
-            display: flex; align-items: center; padding-top: 5px; 
-        }
-        
+        .footer { margin-top: auto; font-size: 10pt; display: flex; align-items: center; padding-top: 5px; }
         .sig-wrapper { display: flex; flex-grow: 1; align-items: baseline; margin-right: 20px; font-weight: bold; }
         .sig-line { flex-grow: 1; border-bottom: 1px solid #000; margin-left: 5px; min-width: 50px; }
         .date-box { white-space: nowrap; display: flex; align-items: baseline; font-weight: bold; }
@@ -120,6 +86,15 @@
 
     <div class="controls">
         <h1>Triple Lineup Card Generator</h1>
+
+        <div class="profile-actions">
+            <span style="font-weight: bold; color: #333;">Team Profile:</span>
+            <button onclick="saveProfile()" class="btn-small btn-save">Save Current Team</button>
+            <button onclick="loadProfile()" class="btn-small">Load Saved Team</button>
+            <button onclick="clearFields()" class="btn-small btn-clear">Clear All Fields</button>
+            <span id="statusMsg" style="font-size: 12px; color: #2e7d32; font-weight: bold;"></span>
+        </div>
+
         <div class="input-grid">
             <div>
                 <label><b>School Name</b></label>
@@ -162,6 +137,53 @@
     <script>
         let logoData = "";
 
+        // Profile Management Functions
+        function saveProfile() {
+            const data = {
+                school: document.getElementById('schoolInput').value,
+                fill: document.getElementById('fillColor').value,
+                outline: document.getElementById('outlineColor').value,
+                coaches: document.getElementById('coachesInput').value,
+                roster: document.getElementById('rosterInput').value,
+                cSize: document.getElementById('coachSize').value,
+                rSize: document.getElementById('rosterSize').value
+            };
+            localStorage.setItem('teamProfile', JSON.stringify(data));
+            showStatus("Profile Saved!");
+        }
+
+        function loadProfile() {
+            const data = JSON.parse(localStorage.getItem('teamProfile'));
+            if (data) {
+                document.getElementById('schoolInput').value = data.school;
+                document.getElementById('fillColor').value = data.fill;
+                document.getElementById('outlineColor').value = data.outline;
+                document.getElementById('coachesInput').value = data.coaches;
+                document.getElementById('rosterInput').value = data.roster;
+                document.getElementById('coachSize').value = data.cSize;
+                document.getElementById('rosterSize').value = data.rSize;
+                sync();
+                showStatus("Profile Loaded!");
+            } else {
+                alert("No saved profile found.");
+            }
+        }
+
+        function clearFields() {
+            if(confirm("Are you sure you want to clear all inputs?")) {
+                document.getElementById('schoolInput').value = "";
+                document.getElementById('coachesInput').value = "";
+                document.getElementById('rosterInput').value = "";
+                sync();
+            }
+        }
+
+        function showStatus(msg) {
+            const el = document.getElementById('statusMsg');
+            el.innerText = msg;
+            setTimeout(() => el.innerText = "", 3000);
+        }
+
         function loadLogo(event) {
             const reader = new FileReader();
             reader.onload = function() { logoData = reader.result; sync(); }
@@ -169,7 +191,7 @@
         }
 
         function sync() {
-            const school = document.getElementById('schoolInput').value || "BEARDEN";
+            const school = document.getElementById('schoolInput').value || "SCHOOL NAME";
             const fill = document.getElementById('fillColor').value;
             const outline = document.getElementById('outlineColor').value;
             const cSize = document.getElementById('coachSize').value;
