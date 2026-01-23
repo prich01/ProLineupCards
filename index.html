@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Triple Baseball Lineup Card - Exact Format</title>
+    <title>Triple Baseball Lineup Card - Centered Labels</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         body { font-family: "Arial Narrow", Arial, sans-serif; background: #f0f0f0; margin: 0; padding: 20px; }
@@ -31,7 +31,6 @@
             position: relative;
         }
 
-        /* Individual Card (1 of 3) */
         .card {
             flex: 1;
             height: 100%;
@@ -41,32 +40,41 @@
             flex-direction: column;
             position: relative;
             box-sizing: border-box;
+            overflow: hidden;
         }
 
+        /* Watermark centered specifically behind the bottom sections */
         .watermark {
             position: absolute;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            width: 80%;
+            bottom: 10%; 
+            left: 50%;
+            transform: translateX(-50%);
+            width: 85%;
             opacity: 0.12;
             z-index: 0;
+            pointer-events: none;
         }
 
         .card-content { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100%; }
 
         .school-header { text-align: center; font-size: 24pt; font-weight: bold; margin-bottom: 5px; }
         
-        /* Lineup Table with Narrow POS column */
-        .lineup-table { width: 100%; border-collapse: collapse; margin-bottom: 5px; table-layout: fixed; }
-        .lineup-table th, .lineup-table td { border: 1.5px solid #000; font-size: 10pt; height: 28px; padding: 0 4px; }
+        .lineup-table { width: 100%; border-collapse: collapse; margin-bottom: 5px; table-layout: fixed; background: rgba(255,255,255,0.7); }
+        .lineup-table th, .lineup-table td { border: 1.5px solid #000; font-size: 10pt; height: 26px; padding: 0 4px; }
         
-        /* Column Widths */
         .col-num { width: 25px; text-align: center; }
-        .col-player { width: auto; }
-        .col-pos { width: 35px; text-align: center; font-weight: bold; } /* Narrowed per request */
+        .col-pos { width: 35px; text-align: center; font-weight: bold; } 
         .col-sub { width: 30%; }
 
-        .section-label { font-size: 10pt; font-weight: bold; background: #eee; border: 1px solid #000; padding-left: 5px; margin-top: 5px; }
+        /* Centered Section Labels per request */
+        .section-label { 
+            font-size: 10pt; 
+            font-weight: bold; 
+            background: #eee; 
+            border: 1px solid #000; 
+            text-align: center; /* Centered */
+            margin-top: 5px; 
+        }
         
         .coaches-list { display: grid; grid-template-columns: 1fr 1fr; font-size: 8.5pt; margin: 4px 0; line-height: 1.2; }
         
@@ -79,7 +87,7 @@
 <body>
 
     <div class="controls">
-        <h2>Lineup Generator: 3-Up Legal Landscape</h2>
+        <h2>Triple Lineup Generator (Centered Elements)</h2>
         <div class="input-grid">
             <div>
                 <label><b>School Name</b></label>
@@ -89,15 +97,15 @@
                 <input type="file" id="logoInput" accept="image/*" onchange="loadLogo(event)">
             </div>
             <div>
-                <label><b>Coaching Staff</b> (Comma separated)</label>
+                <label><b>Coaching Staff</b></label>
                 <textarea id="coachesInput" oninput="sync()" placeholder="Dave Prichard – Head Coach, Ed Couvertiere – Assistant Coach..."></textarea>
             </div>
         </div>
         <div style="margin-top:15px">
-            <label><b>Roster Players</b> (Example: #2 Charlie Loftin, #18 Wyatt Cross...)</label>
+            <label><b>Roster Players</b></label>
             <textarea id="rosterInput" oninput="sync()" placeholder="#2 Charlie Loftin, #18 Wyatt Cross, #33 Colton Perkins..."></textarea>
         </div>
-        <button onclick="downloadPDF()">GENERATE LEGAL PDF</button>
+        <button onclick="downloadPDF()">GENERATE 3-UP LEGAL PDF</button>
     </div>
 
     <div id="page-container">
@@ -168,7 +176,6 @@
             };
             html2pdf().set(opt).from(element).save();
         }
-
         sync();
     </script>
 </body>
