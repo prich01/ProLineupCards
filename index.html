@@ -1,156 +1,231 @@
-import React, { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { motion } from "framer-motion";
-import Papa from "papaparse";
-import * as XLSX from "xlsx";
-import { jsPDF } from "jspdf";
-import autoTable from "jspdf-autotable";
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baseball Lineup Card Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #333;
+            --border-color: #000;
+        }
 
-export default function ProRosterGenerator() {
-  const [schoolName, setSchoolName] = useState("");
-  const [coaches, setCoaches] = useState("");
-  const [logo, setLogo] = useState(null);
-  const [roster, setRoster] = useState([]);
+        body { font-family: Arial, sans-serif; background: #f0f0f0; margin: 0; padding: 20px; }
+        
+        /* UI Controls */
+        .controls { 
+            max-width: 900px; margin: 0 auto 20px auto; 
+            background: white; padding: 20px; border-radius: 8px; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; }
+        input, textarea { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        textarea { height: 80px; font-family: monospace; }
+        button { 
+            background: #004488; color: white; padding: 12px 24px; 
+            border: none; border-radius: 4px; cursor: pointer; font-size: 16px; 
+        }
+        button:hover { background: #002244; }
 
-  const handleLogoUpload = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => setLogo(reader.result);
-    reader.readAsDataURL(file);
-  };
+        /* PDF Preview/Legal Document Styling */
+        #lineup-card {
+            width: 8.5in;
+            height: 14in;
+            background: white;
+            margin: 0 auto;
+            padding: 0.5in;
+            box-sizing: border-box;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #ddd;
+        }
 
-  const handleCSVUpload = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    Papa.parse(file, {
-      header: true,
-      complete: (results) => setRoster(results.data.filter(r => r.Name)),
-    });
-  };
+        /* Watermark */
+        #watermark {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 70%;
+            opacity: 0.1;
+            z-index: 0;
+            pointer-events: none;
+        }
 
-  const handleExcelUpload = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (evt) => {
-      const data = new Uint8Array(evt.target.result);
-      const workbook = XLSX.read(data, { type: "array" });
-      const sheet = workbook.Sheets[workbook.SheetNames[0]];
-      const json = XLSX.utils.sheet_to_json(sheet);
-      setRoster(json);
-    };
-    reader.readAsArrayBuffer(file);
-  };
+        .content-layer { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; }
 
-  const generatePDF = () => {
-    const doc = new jsPDF({ orientation: "portrait", unit: "pt", format: "legal" });
+        .header { text-align: center; border-bottom: 2px solid var(--border-color); margin-bottom: 10px; }
+        .school-name { font-size: 28pt; font-weight: bold; margin: 0; text-transform: uppercase; }
 
-    const drawLineupCard = (offsetY) => {
-      // Header
-      if (logo) doc.addImage(logo, "PNG", 40, offsetY + 5, 50, 50);
-      doc.setFontSize(14);
-      doc.text(schoolName || "SCHOOL NAME", 110, offsetY + 35);
+        h3 { margin: 10px 0 5px 0; border-bottom: 1px solid #000; font-size: 12pt; }
 
-      // Coaches
-      doc.setFontSize(9);
-      doc.text("COACHES", 40, offsetY + 65);
-      coaches.split("\n").forEach((c, i) => {
-        doc.text(c, 40, offsetY + 80 + i * 10);
-      });
+        .coaches-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 10pt;
+            margin-bottom: 15px;
+        }
 
-      // Roster Table
-      const rosterRows = roster.map((p) => [p.Number || "", p.Name || ""]);
-      autoTable(doc, {
-        startY: offsetY + 140,
-        head: [["#", "Player"]],
-        body: rosterRows,
-        theme: "grid",
-        styles: { fontSize: 8 },
-        tableWidth: 220,
-        margin: { left: 40 },
-      });
+        .lineup-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        .lineup-table th, .lineup-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px;
+            text-align: left;
+        }
+        .lineup-table th { background: #f2f2f2; font-size: 10pt; }
 
-      // Lineup Table (Batting Order)
-      const lineupRows = Array.from({ length: 9 }).map((_, i) => [i + 1, "", "", ""]);
-      autoTable(doc, {
-        startY: offsetY + 140,
-        head: [["#", "Player", "Pos", "Sub"]],
-        body: lineupRows,
-        theme: "grid",
-        styles: { fontSize: 8 },
-        tableWidth: 300,
-        margin: { left: 300 },
-      });
+        .roster-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            font-size: 9pt;
+            flex-grow: 1;
+        }
+        .roster-column div { padding: 2px 0; }
 
-      // Signature Line
-      doc.setFontSize(9);
-      doc.text("Signature: ________________________   Date: ___________", 40, offsetY + 500);
-    };
+        .footer {
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid #000;
+            padding-top: 10px;
+            font-size: 11pt;
+        }
 
-    // Three lineup cards per legal page
-    drawLineupCard(20);
-    drawLineupCard(520);
-    drawLineupCard(1020);
+        @media print {
+            .controls { display: none; }
+            body { background: white; padding: 0; }
+            #lineup-card { border: none; margin: 0; }
+        }
+    </style>
+</head>
+<body>
 
-    doc.save("official-lineup-cards.pdf");
-  };
-
-  return (
-    <div className="p-8 max-w-5xl mx-auto space-y-8">
-      <motion.h1 className="text-3xl font-bold" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-        Official High School Lineup Card Generator (3 per Page)
-      </motion.h1>
-
-      <Card className="shadow-xl rounded-2xl">
-        <CardContent className="p-6 space-y-6">
-          <div>
-            <label className="font-semibold text-lg">School Name</label>
-            <input className="border p-2 w-full rounded" value={schoolName} onChange={(e) => setSchoolName(e.target.value)} />
-          </div>
-
-          <div>
-            <label className="font-semibold text-lg">Coaches (one per line)</label>
-            <textarea className="border p-2 w-full rounded h-24" value={coaches} onChange={(e) => setCoaches(e.target.value)} />
-          </div>
-
-          <div className="border p-4 rounded bg-blue-50">
-            <label className="font-bold text-lg">UPLOAD SCHOOL LOGO</label>
-            <input type="file" accept="image/*" onChange={handleLogoUpload} className="mt-2" />
-            {logo && <img src={logo} alt="logo" className="h-20 mt-3 border" />}
-          </div>
-
-          <div className="border p-4 rounded bg-gray-50 space-y-3">
-            <p className="font-bold text-lg">UPLOAD ROSTER</p>
-            <div>
-              <label>Excel (.xlsx)</label>
-              <input type="file" accept=".xlsx" onChange={handleExcelUpload} />
-            </div>
-            <div>
-              <label>CSV (.csv)</label>
-              <input type="file" accept=".csv" onChange={handleCSVUpload} />
-            </div>
-            <div>
-              <label>Copy & Paste</label>
-              <textarea
-                className="border p-2 w-full rounded h-32"
-                placeholder="#2 Charlie Loftin\n#18 Wyatt Cross"
-                onChange={(e) => {
-                  const lines = e.target.value.split("\n").filter(Boolean);
-                  const parsed = lines.map((l) => {
-                    const match = l.match(/#?(\d+)\s+(.*)/);
-                    return match ? { Number: match[1], Name: match[2] } : { Name: l };
-                  });
-                  setRoster(parsed);
-                }}
-              />
-            </div>
-          </div>
-
-          <Button className="w-full text-lg" onClick={generatePDF}>Generate OFFICIAL Lineup Cards PDF (3 per Legal Sheet)</Button>
-        </CardContent>
-      </Card>
+    <div class="controls">
+        <h2>Lineup Card Generator (Legal Size)</h2>
+        <div class="input-group">
+            <label>School Name</label>
+            <input type="text" id="schoolInput" placeholder="BEARDEN" oninput="updatePreview()">
+        </div>
+        <div class="input-group">
+            <label>Upload Logo (Watermark)</label>
+            <input type="file" id="logoInput" accept="image/*" onchange="handleLogo(event)">
+        </div>
+        <div class="input-group">
+            <label>Coaching Staff (Copy/Paste names)</label>
+            <textarea id="coachesInput" placeholder="Dave Prichard – Head Coach, Ed Couvertiere – Assistant Coach..." oninput="updatePreview()"></textarea>
+        </div>
+        <div class="input-group">
+            <label>Roster (Copy/Paste: #1 Name, #2 Name...)</label>
+            <textarea id="rosterInput" placeholder="#2 Charlie Loftin, #18 Wyatt Cross, #33 Colton Perkins..." oninput="updatePreview()"></textarea>
+        </div>
+        <button onclick="generatePDF()">Download Legal PDF</button>
     </div>
-  );
-}
+
+    <div id="lineup-card">
+        <img id="watermark" src="" alt="">
+        <div class="content-layer">
+            <div class="header">
+                <p class="school-name" id="displaySchool">SCHOOL NAME</p>
+            </div>
+
+            <table class="lineup-table">
+                <thead>
+                    <tr>
+                        <th style="width: 40px;">#</th>
+                        <th>Player</th>
+                        <th style="width: 60px;">Pos.</th>
+                        <th>Substitutions</th>
+                    </tr>
+                </thead>
+                <tbody id="lineupBody">
+                    </tbody>
+            </table>
+
+            <h3>COACHING STAFF</h3>
+            <div class="coaches-grid" id="displayCoaches">
+                </div>
+
+            <h3>ROSTER</h3>
+            <div class="roster-container" id="displayRoster">
+                <div class="roster-column" id="col1"></div>
+                <div class="roster-column" id="col2"></div>
+                <div class="roster-column" id="col3"></div>
+            </div>
+
+            <div class="footer">
+                <div>Signature: __________________________</div>
+                <div>Date: ___________</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize lineup table rows 
+        const lineupBody = document.getElementById('lineupBody');
+        for (let i = 1; i <= 9; i++) {
+            lineupBody.innerHTML += `<tr><td>${i}</td><td></td><td></td><td></td></tr>`;
+        }
+
+        function handleLogo(event) {
+            const reader = new FileReader();
+            reader.onload = function() {
+                document.getElementById('watermark').src = reader.result;
+            }
+            reader.readAsDataURL(event.target.files[0]);
+        }
+
+        function updatePreview() {
+            // Update School Name [cite: 32, 42]
+            document.getElementById('displaySchool').innerText = document.getElementById('schoolInput').value || 'SCHOOL NAME';
+
+            // Update Coaches [cite: 2, 3, 4]
+            const coachText = document.getElementById('coachesInput').value;
+            const coachContainer = document.getElementById('displayCoaches');
+            coachContainer.innerHTML = '';
+            const coaches = coachText.split(/,|\n/).filter(t => t.trim() !== '');
+            coaches.forEach(c => {
+                const div = document.createElement('div');
+                div.innerText = c.trim();
+                coachContainer.appendChild(div);
+            });
+
+            // Update Roster into 3 columns 
+            const rosterText = document.getElementById('rosterInput').value;
+            const players = rosterText.split(/,|\n/).filter(t => t.trim() !== '');
+            
+            const cols = [document.getElementById('col1'), document.getElementById('col2'), document.getElementById('col3')];
+            cols.forEach(c => c.innerHTML = '');
+
+            const playersPerCol = Math.ceil(players.length / 3);
+            players.forEach((player, index) => {
+                const colIndex = Math.floor(index / playersPerCol);
+                if (cols[colIndex]) {
+                    const pDiv = document.createElement('div');
+                    pDiv.innerText = player.trim();
+                    cols[colIndex].appendChild(pDiv);
+                }
+            });
+        }
+
+        function generatePDF() {
+            const element = document.getElementById('lineup-card');
+            const opt = {
+                margin: 0,
+                filename: 'Lineup_Card_Legal.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'in', format: 'legal', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(element).save();
+        }
+    </script>
+</body>
+</html>
