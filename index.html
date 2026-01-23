@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Triple Baseball Lineup Card - 10 Row Format</title>
+    <title>Triple Baseball Lineup Card - Clean Format</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         body { font-family: "Arial Narrow", Arial, sans-serif; background: #f0f0f0; margin: 0; padding: 20px; }
@@ -65,13 +65,13 @@
         .col-pos { width: 35px; text-align: center; font-weight: bold; } 
         .col-sub { width: 30%; }
 
+        /* Updated Label: Centered with no grey background or border */
         .section-label { 
             font-size: 10pt; 
             font-weight: bold; 
-            background: #eee; 
-            border: 1px solid #000; 
             text-align: center; 
-            margin-top: 5px; 
+            margin-top: 8px;
+            text-decoration: none;
         }
         
         .coaches-list { display: grid; grid-template-columns: 1fr 1fr; font-size: 8.5pt; margin: 4px 0; line-height: 1.1; }
@@ -95,7 +95,7 @@
 <body>
 
     <div class="controls">
-        <h2>Triple Lineup Generator (10-Row Table)</h2>
+        <h2>Triple Lineup Generator (Clean Labels)</h2>
         <div class="input-grid">
             <div>
                 <label><b>School Name</b></label>
@@ -136,12 +136,11 @@
             const coachesRaw = document.getElementById('coachesInput').value.split(/,|\n/).filter(x => x.trim());
             const rosterRaw = document.getElementById('rosterInput').value.split(/,|\n/).filter(x => x.trim());
 
-            // Create 9 numbered rows + 1 blank row
             let tableRows = "";
             for(let i=1; i<=9; i++) {
                 tableRows += `<tr><td class="col-num">${i}</td><td></td><td></td><td></td></tr>`;
             }
-            tableRows += `<tr><td class="col-num"></td><td></td><td></td><td></td></tr>`; // Blank 10th row
+            tableRows += `<tr><td class="col-num"></td><td></td><td></td><td></td></tr>`;
 
             const cardHtml = `
                 <img src="${logoData}" class="watermark">
