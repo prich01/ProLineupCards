@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Triple Baseball Lineup Card - 16 Per Column</title>
+    <title>Triple Baseball Lineup Card - Smart Alignment</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         body { font-family: "Arial Narrow", Arial, sans-serif; background: #f0f0f0; margin: 0; padding: 20px; }
@@ -60,26 +60,33 @@
         
         .coaches-list { display: grid; grid-template-columns: 1fr 1fr; margin: 2px 0; line-height: 1.1; }
         
-        /* Optimized for 16 players per column */
+        /* The Outer container allows the roster to look centered when small */
+        .roster-wrapper {
+            display: flex;
+            justify-content: center; /* Centers the whole block */
+            flex-grow: 1;
+        }
+
         .roster-area {
             display: flex;
             flex-direction: column;
             flex-wrap: wrap;
             justify-content: flex-start;
-            align-content: center;
-            flex-grow: 1;
+            align-content: flex-start; /* Forces left-to-right column addition */
             margin-top: 2px;
-            max-height: 265px; /* Increased height to fit ~16 names per column */
+            max-height: 265px; 
             line-height: 1.1;
+            width: 100%; /* Allows it to take full width when 3 columns are needed */
         }
+        
         .roster-player { 
-            width: 31%; 
+            width: 32%; 
             white-space: nowrap; 
-            padding: 0 5px;
+            padding: 0 8px;
             box-sizing: border-box;
         }
         
-        /* Optional vertical dividers */
+        /* Divider logic */
         .roster-player:nth-child(n+17) { border-left: 0.5px solid #ccc; }
         .roster-player:nth-child(n+33) { border-left: 0.5px solid #ccc; }
 
@@ -96,7 +103,7 @@
 <body>
 
     <div class="controls">
-        <h2>Triple Lineup Card (16 Per Column)</h2>
+        <h2>Triple Lineup Card (Smart Roster Alignment)</h2>
         <div class="input-grid">
             <div>
                 <label><b>School Name</b></label>
@@ -124,7 +131,7 @@
             </div>
         </div>
         <div style="margin-top:15px">
-            <label><b>Roster Players</b> (Up to 48 names)</label>
+            <label><b>Roster Players</b> (16 per column)</label>
             <textarea id="rosterInput" oninput="sync()" placeholder="#2 Charlie Loftin, #3 Ethan Frederick..."></textarea>
         </div>
         <button onclick="downloadPDF()">GENERATE 3-UP LEGAL PDF</button>
@@ -178,8 +185,10 @@
                         ${coachesRaw.map(c => `<div>${c.trim()}</div>`).join('')}
                     </div>
                     <div class="section-label">ROSTER</div>
-                    <div class="roster-area" style="font-size: ${rSize}pt;">
-                        ${rosterRaw.map(p => `<div class="roster-player">${p.trim()}</div>`).join('')}
+                    <div class="roster-wrapper">
+                        <div class="roster-area" style="font-size: ${rSize}pt;">
+                            ${rosterRaw.map(p => `<div class="roster-player">${p.trim()}</div>`).join('')}
+                        </div>
                     </div>
                     <div class="footer">
                         <div class="sig-wrapper"><span>Signature:</span><div class="sig-line"></div></div>
