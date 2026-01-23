@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Triple Baseball Lineup Card - 48 Player Capacity</title>
+    <title>Triple Baseball Lineup Card - 16 Per Column</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         body { font-family: "Arial Narrow", Arial, sans-serif; background: #f0f0f0; margin: 0; padding: 20px; }
@@ -60,7 +60,7 @@
         
         .coaches-list { display: grid; grid-template-columns: 1fr 1fr; margin: 2px 0; line-height: 1.1; }
         
-        /* Deepened Roster Area to allow longer columns before wrapping */
+        /* Optimized for 16 players per column */
         .roster-area {
             display: flex;
             flex-direction: column;
@@ -69,15 +69,23 @@
             align-content: center;
             flex-grow: 1;
             margin-top: 2px;
-            max-height: 235px; /* Deepened to extend down towards signature line */
-            line-height: 1.15;
+            max-height: 265px; /* Increased height to fit ~16 names per column */
+            line-height: 1.1;
         }
-        .roster-player { width: 32%; white-space: nowrap; padding-right: 5px; }
+        .roster-player { 
+            width: 31%; 
+            white-space: nowrap; 
+            padding: 0 5px;
+            box-sizing: border-box;
+        }
+        
+        /* Optional vertical dividers */
+        .roster-player:nth-child(n+17) { border-left: 0.5px solid #ccc; }
+        .roster-player:nth-child(n+33) { border-left: 0.5px solid #ccc; }
 
         .footer { 
             margin-top: auto; font-size: 10pt; 
             display: flex; align-items: center; padding-top: 5px; 
-            border-top: 1px solid transparent; /* Keeps layout consistent */
         }
         .sig-wrapper { display: flex; flex-grow: 1; align-items: baseline; margin-right: 20px; }
         .sig-line { flex-grow: 1; border-bottom: 1px solid #000; margin-left: 5px; min-width: 50px; }
@@ -88,7 +96,7 @@
 <body>
 
     <div class="controls">
-        <h2>Triple Lineup Card (Max 48 Roster)</h2>
+        <h2>Triple Lineup Card (16 Per Column)</h2>
         <div class="input-grid">
             <div>
                 <label><b>School Name</b></label>
@@ -103,7 +111,7 @@
                     </div>
                     <div class="slider-group">
                         <label><small>Roster Font</small></label>
-                        <input type="range" id="rosterSize" min="5" max="12" value="7.5" step="0.5" oninput="sync()">
+                        <input type="range" id="rosterSize" min="5" max="12" value="7.0" step="0.5" oninput="sync()">
                     </div>
                 </div>
                 <br>
@@ -116,7 +124,7 @@
             </div>
         </div>
         <div style="margin-top:15px">
-            <label><b>Roster Players</b> (Max 48 recommended)</label>
+            <label><b>Roster Players</b> (Up to 48 names)</label>
             <textarea id="rosterInput" oninput="sync()" placeholder="#2 Charlie Loftin, #3 Ethan Frederick..."></textarea>
         </div>
         <button onclick="downloadPDF()">GENERATE 3-UP LEGAL PDF</button>
