@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Triple Baseball Lineup Card - Unified Branding</title>
+    <title>Triple Baseball Lineup Card - Primary & Secondary Branding</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         body { font-family: "Arial Narrow", Arial, sans-serif; background: #f0f0f0; margin: 0; padding: 20px; }
@@ -30,8 +30,7 @@
 
         .card {
             flex: 1; height: 100%;
-            /* Border color now dynamic via JS */
-            border: 2.5px solid #000; 
+            border: 3px solid #000; /* Primary Fill Color applied here via JS */
             padding: 8px;
             display: flex; flex-direction: column;
             position: relative; box-sizing: border-box;
@@ -55,7 +54,8 @@
         .lineup-table { width: 100%; border-collapse: collapse; margin-bottom: 5px; table-layout: fixed; }
         
         .lineup-table th { 
-            border: 1.5px solid #000; font-size: 10pt; height: 24px; padding: 0 4px; 
+            border: 1.5px solid #000; /* Secondary Outline Color applied here via JS */
+            font-size: 10pt; height: 24px; padding: 0 4px; 
             font-weight: bold; 
         }
         
@@ -107,15 +107,15 @@
 <body>
 
     <div class="controls">
-        <h2>Triple Lineup Card (Unified Branding)</h2>
+        <h2>Triple Lineup Card Generator (Flip-Flop Colors)</h2>
         <div class="input-grid">
             <div>
                 <label><b>School Name</b></label>
                 <input type="text" id="schoolInput" placeholder="BEARDEN" style="width:100%" oninput="sync()">
                 
                 <div class="setting-row">
-                    <div><label><small>Fill Color</small></label><br><input type="color" id="fillColor" value="#000000" oninput="sync()"></div>
-                    <div><label><small>Outline Color</small></label><br><input type="color" id="outlineColor" value="#000000" oninput="sync()"></div>
+                    <div><label><small>Fill Color (Primary)</small></label><br><input type="color" id="fillColor" value="#d32f2f" oninput="sync()"></div>
+                    <div><label><small>Outline Color (Secondary)</small></label><br><input type="color" id="outlineColor" value="#000000" oninput="sync()"></div>
                     <div class="slider-group">
                         <label><small>Coach Font</small></label>
                         <input type="range" id="coachSize" min="6" max="14" value="8.5" step="0.5" oninput="sync()">
@@ -168,9 +168,9 @@
 
             let tableRows = "";
             for(let i=1; i<=9; i++) {
-                tableRows += `<tr><td class="col-num" style="border-color:${fill}">${i}</td><td style="border-color:${fill}"></td><td style="border-color:${fill}"></td><td style="border-color:${fill}"></td></tr>`;
+                tableRows += `<tr><td class="col-num" style="border-color:${outline}">${i}</td><td style="border-color:${outline}"></td><td style="border-color:${outline}"></td><td style="border-color:${outline}"></td></tr>`;
             }
-            tableRows += `<tr><td class="col-num" style="border-color:${fill}"></td><td style="border-color:${fill}"></td><td style="border-color:${fill}"></td><td style="border-color:${fill}"></td></tr>`;
+            tableRows += `<tr><td class="col-num" style="border-color:${outline}"></td><td style="border-color:${outline}"></td><td style="border-color:${outline}"></td><td style="border-color:${outline}"></td></tr>`;
 
             const cardHtml = `
                 <img src="${logoData}" class="watermark">
@@ -178,13 +178,13 @@
                     <div class="school-header" style="color: ${fill}; -webkit-text-stroke-color: ${outline};">
                         ${school}
                     </div>
-                    <table class="lineup-table" style="border-color:${fill}">
+                    <table class="lineup-table" style="border-color:${outline}">
                         <thead>
-                            <tr style="border-color:${fill}">
-                                <th class="col-num" style="border-color:${fill}">#</th>
-                                <th style="border-color:${fill}">Player</th>
-                                <th class="col-pos" style="border-color:${fill}">POS</th>
-                                <th style="border-color:${fill}">Substitution</th>
+                            <tr style="border-color:${outline}">
+                                <th class="col-num" style="border-color:${outline}">#</th>
+                                <th style="border-color:${outline}">Player</th>
+                                <th class="col-pos" style="border-color:${outline}">POS</th>
+                                <th style="border-color:${outline}">Substitution</th>
                             </tr>
                         </thead>
                         <tbody>${tableRows}</tbody>
@@ -200,16 +200,15 @@
                         </div>
                     </div>
                     <div class="footer" style="color:${fill}">
-                        <div class="sig-wrapper"><span>Signature:</span><div class="sig-line" style="border-color:${fill}"></div></div>
-                        <div class="date-box"><span>Date:</span><div class="date-line" style="border-color:${fill}"></div></div>
+                        <div class="sig-wrapper"><span>Signature:</span><div class="sig-line" style="border-color:${outline}"></div></div>
+                        <div class="date-box"><span>Date:</span><div class="date-line" style="border-color:${outline}"></div></div>
                     </div>
                 </div>
             `;
 
-            // Apply card border and content to all 3 cards
             const cards = document.querySelectorAll('.card');
             cards.forEach(card => {
-                card.style.borderColor = outline;
+                card.style.borderColor = fill; // Fill color now controls main card border
                 card.innerHTML = cardHtml;
             });
         }
