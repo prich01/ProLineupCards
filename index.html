@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Triple Lineup Card Generator</title>
+    <title>Triple Lineup Card Generator - Multi-Team</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         body { font-family: "Arial Narrow", Arial, sans-serif; background: #f0f0f0; margin: 0; padding: 20px; }
@@ -14,72 +14,51 @@
         }
         @media print { .controls { display: none; } }
 
-        /* Profile Section Styling */
+        /* Multi-Team Profile Section */
         .profile-actions {
-            background: #f9f9f9; padding: 15px; border-radius: 6px;
-            margin-bottom: 20px; border: 1px solid #ddd;
-            display: flex; gap: 10px; align-items: center;
+            background: #f1f3f4; padding: 15px; border-radius: 6px;
+            margin-bottom: 20px; border: 1px solid #ccc;
+            display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
         }
-        .btn-small { padding: 8px 15px; font-size: 14px; width: auto; margin: 0; background: #555; }
+        select { padding: 8px; border-radius: 4px; border: 1px solid #aaa; flex-grow: 1; }
+        .btn-small { padding: 8px 12px; font-size: 13px; cursor: pointer; border: none; border-radius: 4px; color: white; font-weight: bold; }
         .btn-save { background: #2e7d32; }
-        .btn-clear { background: #757575; }
+        .btn-load { background: #1976d2; }
+        .btn-delete { background: #c62828; }
 
         .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
         .setting-row { display: flex; gap: 20px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
         .slider-group { display: flex; flex-direction: column; gap: 2px; }
-        textarea { width: 100%; height: 100px; font-family: monospace; box-sizing: border-box; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
-        input[type="text"] { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        textarea { width: 100%; height: 100px; font-family: monospace; box-sizing: border-box; padding: 8px; }
 
-        button { 
+        button.main-gen { 
             background: #d32f2f; color: white; padding: 18px; 
             width: 100%; border: none; border-radius: 4px;
             cursor: pointer; font-size: 20px; margin-top: 15px; 
-            font-weight: bold; transition: background 0.2s;
+            font-weight: bold; 
         }
-        button:hover { opacity: 0.9; }
 
         #page-container {
             width: 14in; height: 8.5in;
             background: white; margin: 0 auto;
             display: flex; padding: 0.15in;
             box-sizing: border-box; gap: 0.1in;
-            position: relative;
         }
 
-        .card {
-            flex: 1; height: 100%;
-            border: 3.5px solid #000; 
-            padding: 8px;
-            display: flex; flex-direction: column;
-            position: relative; box-sizing: border-box;
-            overflow: hidden;
-        }
-
-        .watermark {
-            position: absolute; bottom: 8%; left: 50%;
-            transform: translateX(-50%); width: 85%;
-            opacity: 0.12; z-index: 0; pointer-events: none;
-        }
-
+        .card { flex: 1; height: 100%; border: 3.5px solid #000; padding: 8px; display: flex; flex-direction: column; position: relative; box-sizing: border-box; overflow: hidden; }
+        .watermark { position: absolute; bottom: 8%; left: 50%; transform: translateX(-50%); width: 85%; opacity: 0.12; z-index: 0; pointer-events: none; }
         .card-content { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100%; }
         .school-header { text-align: center; font-size: 28pt; font-weight: 900; margin-bottom: 5px; text-transform: uppercase; -webkit-text-stroke-width: 1.5px; }
         .lineup-table { width: 100%; border-collapse: collapse; margin-bottom: 5px; table-layout: fixed; }
-        .lineup-table th { border: 1.5px solid #000; font-size: 10pt; height: 24px; padding: 0 4px; font-weight: bold; }
-        .lineup-table td { border: 1.5px solid #000; font-size: 10pt; height: 24px; padding: 0 4px; }
-        .col-num { width: 25px; text-align: center; font-weight: bold; }
-        .col-pos { width: 35px; text-align: center; font-weight: bold; } 
+        .lineup-table th, .lineup-table td { border: 1.5px solid #000; font-size: 10pt; height: 24px; padding: 0 4px; }
+        .col-num, .col-pos { text-align: center; font-weight: bold; }
         .section-label { font-size: 10pt; font-weight: bold; text-align: center; margin-top: 5px; }
         .coaches-list { display: grid; grid-template-columns: 1fr 1fr; margin: 2px 0; line-height: 1.1; }
-        
         .roster-wrapper { display: flex; justify-content: center; flex-grow: 1; }
-        .roster-area { display: flex; flex-direction: column; flex-wrap: wrap; justify-content: flex-start; align-content: flex-start; margin-top: 2px; max-height: 265px; line-height: 1.1; width: 100%; }
+        .roster-area { display: flex; flex-direction: column; flex-wrap: wrap; justify-content: flex-start; align-content: flex-start; max-height: 265px; line-height: 1.1; width: 100%; }
         .roster-player { width: 32%; white-space: nowrap; padding: 0 8px; box-sizing: border-box; }
-
         .footer { margin-top: auto; font-size: 10pt; display: flex; align-items: center; padding-top: 5px; }
-        .sig-wrapper { display: flex; flex-grow: 1; align-items: baseline; margin-right: 20px; font-weight: bold; }
-        .sig-line { flex-grow: 1; border-bottom: 1px solid #000; margin-left: 5px; min-width: 50px; }
-        .date-box { white-space: nowrap; display: flex; align-items: baseline; font-weight: bold; }
-        .date-line { border-bottom: 1px solid #000; width: 80px; margin-left: 5px; }
+        .sig-line, .date-line { border-bottom: 1px solid #000; margin-left: 5px; }
     </style>
 </head>
 <body>
@@ -88,11 +67,13 @@
         <h1>Triple Lineup Card Generator</h1>
 
         <div class="profile-actions">
-            <span style="font-weight: bold; color: #333;">Team Profile:</span>
-            <button onclick="saveProfile()" class="btn-small btn-save">Save Current Team</button>
-            <button onclick="loadProfile()" class="btn-small">Load Saved Team</button>
-            <button onclick="clearFields()" class="btn-small btn-clear">Clear All Fields</button>
-            <span id="statusMsg" style="font-size: 12px; color: #2e7d32; font-weight: bold;"></span>
+            <label><b>Saved Teams:</b></label>
+            <select id="teamSelect">
+                <option value="">-- Select a Team --</option>
+            </select>
+            <button onclick="loadSelectedTeam()" class="btn-small btn-load">Load</button>
+            <button onclick="saveNewTeam()" class="btn-small btn-save">Save Current as New</button>
+            <button onclick="deleteTeam()" class="btn-small btn-delete">Delete</button>
         </div>
 
         <div class="input-grid">
@@ -101,8 +82,8 @@
                 <input type="text" id="schoolInput" placeholder="BEARDEN" style="width:100%" oninput="sync()">
                 
                 <div class="setting-row">
-                    <div><label><small>Fill Color (Primary)</small></label><br><input type="color" id="fillColor" value="#000000" oninput="sync()"></div>
-                    <div><label><small>Outline Color (Secondary)</small></label><br><input type="color" id="outlineColor" value="#000000" oninput="sync()"></div>
+                    <div><label><small>Fill (Primary)</small></label><br><input type="color" id="fillColor" value="#000000" oninput="sync()"></div>
+                    <div><label><small>Outline (Secondary)</small></label><br><input type="color" id="outlineColor" value="#000000" oninput="sync()"></div>
                     <div class="slider-group">
                         <label><small>Coach Font</small></label>
                         <input type="range" id="coachSize" min="6" max="14" value="8.5" step="0.5" oninput="sync()">
@@ -125,7 +106,7 @@
             <label><b>Roster Players</b> (16 per column)</label>
             <textarea id="rosterInput" oninput="sync()" placeholder="#2 Charlie Loftin, #3 Ethan Frederick..."></textarea>
         </div>
-        <button onclick="downloadPDF()">Generate Custom Triple Lineup Card</button>
+        <button class="main-gen" onclick="downloadPDF()">Generate Custom Triple Lineup Card</button>
     </div>
 
     <div id="page-container">
@@ -137,53 +118,73 @@
     <script>
         let logoData = "";
 
-        // Profile Management Functions
-        function saveProfile() {
-            const data = {
+        // Core Storage Logic
+        function getStorage() {
+            return JSON.parse(localStorage.getItem('rosterDB')) || {};
+        }
+
+        function updateDropdown() {
+            const db = getStorage();
+            const select = document.getElementById('teamSelect');
+            select.innerHTML = '<option value="">-- Select a Team --</option>';
+            Object.keys(db).forEach(name => {
+                const opt = document.createElement('option');
+                opt.value = name;
+                opt.innerText = name;
+                select.appendChild(opt);
+            });
+        }
+
+        function saveNewTeam() {
+            const name = prompt("Enter a name for this team profile (e.g. Bearden Varsity):");
+            if (!name) return;
+
+            const db = getStorage();
+            db[name] = {
                 school: document.getElementById('schoolInput').value,
                 fill: document.getElementById('fillColor').value,
                 outline: document.getElementById('outlineColor').value,
                 coaches: document.getElementById('coachesInput').value,
                 roster: document.getElementById('rosterInput').value,
                 cSize: document.getElementById('coachSize').value,
-                rSize: document.getElementById('rosterSize').value
+                rSize: document.getElementById('rosterSize').value,
+                logo: logoData // Caution: large logos might hit storage limits
             };
-            localStorage.setItem('teamProfile', JSON.stringify(data));
-            showStatus("Profile Saved!");
+            localStorage.setItem('rosterDB', JSON.stringify(db));
+            updateDropdown();
+            alert("Team '" + name + "' saved!");
         }
 
-        function loadProfile() {
-            const data = JSON.parse(localStorage.getItem('teamProfile'));
-            if (data) {
-                document.getElementById('schoolInput').value = data.school;
-                document.getElementById('fillColor').value = data.fill;
-                document.getElementById('outlineColor').value = data.outline;
-                document.getElementById('coachesInput').value = data.coaches;
-                document.getElementById('rosterInput').value = data.roster;
-                document.getElementById('coachSize').value = data.cSize;
-                document.getElementById('rosterSize').value = data.rSize;
+        function loadSelectedTeam() {
+            const name = document.getElementById('teamSelect').value;
+            if (!name) return;
+            const db = getStorage();
+            const data = db[name];
+
+            document.getElementById('schoolInput').value = data.school;
+            document.getElementById('fillColor').value = data.fill;
+            document.getElementById('outlineColor').value = data.outline;
+            document.getElementById('coachesInput').value = data.coaches;
+            document.getElementById('rosterInput').value = data.roster;
+            document.getElementById('coachSize').value = data.cSize;
+            document.getElementById('rosterSize').value = data.rSize;
+            logoData = data.logo || "";
+            sync();
+        }
+
+        function deleteTeam() {
+            const name = document.getElementById('teamSelect').value;
+            if (!name) return;
+            if (confirm("Delete team '" + name + "'?")) {
+                const db = getStorage();
+                delete db[name];
+                localStorage.setItem('rosterDB', JSON.stringify(db));
+                updateDropdown();
                 sync();
-                showStatus("Profile Loaded!");
-            } else {
-                alert("No saved profile found.");
             }
         }
 
-        function clearFields() {
-            if(confirm("Are you sure you want to clear all inputs?")) {
-                document.getElementById('schoolInput').value = "";
-                document.getElementById('coachesInput').value = "";
-                document.getElementById('rosterInput').value = "";
-                sync();
-            }
-        }
-
-        function showStatus(msg) {
-            const el = document.getElementById('statusMsg');
-            el.innerText = msg;
-            setTimeout(() => el.innerText = "", 3000);
-        }
-
+        // Keep existing sync/PDF logic...
         function loadLogo(event) {
             const reader = new FileReader();
             reader.onload = function() { logoData = reader.result; sync(); }
@@ -196,68 +197,41 @@
             const outline = document.getElementById('outlineColor').value;
             const cSize = document.getElementById('coachSize').value;
             const rSize = document.getElementById('rosterSize').value;
-            
             const coachesRaw = document.getElementById('coachesInput').value.split(/,|\n/).filter(x => x.trim());
             const rosterRaw = document.getElementById('rosterInput').value.split(/,|\n/).filter(x => x.trim());
 
             let tableRows = "";
             for(let i=1; i<=9; i++) {
-                tableRows += `<tr><td class="col-num" style="border-color:${outline}">${i}</td><td style="border-color:${outline}"></td><td style="border-color:${outline}"></td><td style="border-color:${outline}"></td></tr>`;
+                tableRows += `<tr><td class="col-num" style="border-color:${outline}; width:25px;">${i}</td><td style="border-color:${outline}"></td><td style="border-color:${outline}; width:35px;"></td><td style="border-color:${outline}"></td></tr>`;
             }
-            tableRows += `<tr><td class="col-num" style="border-color:${outline}"></td><td style="border-color:${outline}"></td><td style="border-color:${outline}"></td><td style="border-color:${outline}"></td></tr>`;
+            tableRows += `<tr><td style="border-color:${outline}"></td><td style="border-color:${outline}"></td><td style="border-color:${outline}"></td><td style="border-color:${outline}"></td></tr>`;
 
             const cardHtml = `
                 <img src="${logoData}" class="watermark">
                 <div class="card-content">
-                    <div class="school-header" style="color: ${fill}; -webkit-text-stroke-color: ${outline};">
-                        ${school}
-                    </div>
+                    <div class="school-header" style="color:${fill}; -webkit-text-stroke-color:${outline};">${school}</div>
                     <table class="lineup-table" style="border-color:${outline}">
-                        <thead>
-                            <tr style="border-color:${outline}">
-                                <th class="col-num" style="border-color:${outline}">#</th>
-                                <th style="border-color:${outline}">Player</th>
-                                <th class="col-pos" style="border-color:${outline}">POS</th>
-                                <th style="border-color:${outline}">Substitution</th>
-                            </tr>
-                        </thead>
+                        <thead><tr style="border-color:${outline}"><th style="width:25px;">#</th><th>Player</th><th style="width:35px;">POS</th><th>Substitution</th></tr></thead>
                         <tbody>${tableRows}</tbody>
                     </table>
                     <div class="section-label" style="color:${fill}">COACHES</div>
-                    <div class="coaches-list" style="font-size: ${cSize}pt; color:${fill}">
-                        ${coachesRaw.map(c => `<div>${c.trim()}</div>`).join('')}
-                    </div>
+                    <div class="coaches-list" style="font-size:${cSize}pt; color:${fill}">${coachesRaw.map(c => `<div>${c.trim()}</div>`).join('')}</div>
                     <div class="section-label" style="color:${fill}">ROSTER</div>
-                    <div class="roster-wrapper">
-                        <div class="roster-area" style="font-size: ${rSize}pt; color:${fill}">
-                            ${rosterRaw.map(p => `<div class="roster-player">${p.trim()}</div>`).join('')}
-                        </div>
-                    </div>
-                    <div class="footer" style="color:${fill}">
-                        <div class="sig-wrapper"><span>Signature:</span><div class="sig-line" style="border-color:${outline}"></div></div>
-                        <div class="date-box"><span>Date:</span><div class="date-line" style="border-color:${outline}"></div></div>
-                    </div>
-                </div>
-            `;
+                    <div class="roster-wrapper"><div class="roster-area" style="font-size:${rSize}pt; color:${fill}">${rosterRaw.map(p => `<div class="roster-player">${p.trim()}</div>`).join('')}</div></div>
+                    <div class="footer" style="color:${fill}"><div style="flex-grow:1; display:flex;"><b>Signature:</b><div style="flex-grow:1; border-bottom:1px solid ${outline}; margin-left:5px;"></div></div><div style="margin-left:20px;"><b>Date:</b><span style="border-bottom:1px solid ${outline}; display:inline-block; width:80px; margin-left:5px;">&nbsp;</span></div></div>
+                </div>`;
 
-            const cards = document.querySelectorAll('.card');
-            cards.forEach(card => {
+            document.querySelectorAll('.card').forEach(card => {
                 card.style.borderColor = fill;
                 card.innerHTML = cardHtml;
             });
         }
 
         function downloadPDF() {
-            const element = document.getElementById('page-container');
-            const opt = {
-                margin: 0,
-                filename: 'Lineup_Card_Legal.pdf',
-                image: { type: 'jpeg', quality: 1 },
-                html2canvas: { scale: 3, useCORS: true },
-                jsPDF: { unit: 'in', format: [14, 8.5], orientation: 'landscape' }
-            };
-            html2pdf().set(opt).from(element).save();
+            html2pdf().set({ margin:0, filename:'Lineup_Cards.pdf', jsPDF:{unit:'in', format:[14, 8.5], orientation:'landscape'} }).from(document.getElementById('page-container')).save();
         }
+
+        updateDropdown();
         sync();
     </script>
 </body>
