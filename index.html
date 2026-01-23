@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Triple Baseball Lineup Card - Full Control</title>
+    <title>Triple Baseball Lineup Card - 48 Player Capacity</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         body { font-family: "Arial Narrow", Arial, sans-serif; background: #f0f0f0; margin: 0; padding: 20px; }
@@ -56,10 +56,11 @@
         .col-num { width: 25px; text-align: center; }
         .col-pos { width: 35px; text-align: center; font-weight: bold; } 
 
-        .section-label { font-size: 10pt; font-weight: bold; text-align: center; margin-top: 8px; }
+        .section-label { font-size: 10pt; font-weight: bold; text-align: center; margin-top: 5px; }
         
-        .coaches-list { display: grid; grid-template-columns: 1fr 1fr; margin: 4px 0; line-height: 1.1; }
+        .coaches-list { display: grid; grid-template-columns: 1fr 1fr; margin: 2px 0; line-height: 1.1; }
         
+        /* Deepened Roster Area to allow longer columns before wrapping */
         .roster-area {
             display: flex;
             flex-direction: column;
@@ -67,15 +68,16 @@
             justify-content: flex-start;
             align-content: center;
             flex-grow: 1;
-            margin-top: 5px;
-            max-height: 190px;
-            line-height: 1.25;
+            margin-top: 2px;
+            max-height: 235px; /* Deepened to extend down towards signature line */
+            line-height: 1.15;
         }
         .roster-player { width: 32%; white-space: nowrap; padding-right: 5px; }
 
         .footer { 
             margin-top: auto; font-size: 10pt; 
-            display: flex; align-items: center; padding-top: 10px; 
+            display: flex; align-items: center; padding-top: 5px; 
+            border-top: 1px solid transparent; /* Keeps layout consistent */
         }
         .sig-wrapper { display: flex; flex-grow: 1; align-items: baseline; margin-right: 20px; }
         .sig-line { flex-grow: 1; border-bottom: 1px solid #000; margin-left: 5px; min-width: 50px; }
@@ -86,7 +88,7 @@
 <body>
 
     <div class="controls">
-        <h2>Triple Lineup Card Generator</h2>
+        <h2>Triple Lineup Card (Max 48 Roster)</h2>
         <div class="input-grid">
             <div>
                 <label><b>School Name</b></label>
@@ -96,12 +98,12 @@
                     <div><label><small>Fill</small></label><br><input type="color" id="fillColor" value="#000000" oninput="sync()"></div>
                     <div><label><small>Outline</small></label><br><input type="color" id="outlineColor" value="#000000" oninput="sync()"></div>
                     <div class="slider-group">
-                        <label><small>Coach Font Size</small></label>
-                        <input type="range" id="coachSize" min="6" max="14" value="8" step="0.5" oninput="sync()">
+                        <label><small>Coach Font</small></label>
+                        <input type="range" id="coachSize" min="6" max="14" value="8.5" step="0.5" oninput="sync()">
                     </div>
                     <div class="slider-group">
-                        <label><small>Roster Font Size</small></label>
-                        <input type="range" id="rosterSize" min="5" max="12" value="7" step="0.5" oninput="sync()">
+                        <label><small>Roster Font</small></label>
+                        <input type="range" id="rosterSize" min="5" max="12" value="7.5" step="0.5" oninput="sync()">
                     </div>
                 </div>
                 <br>
@@ -109,12 +111,12 @@
                 <input type="file" id="logoInput" accept="image/*" onchange="loadLogo(event)">
             </div>
             <div>
-                <label><b>Coaching Staff</b> (Comma/New Line)</label>
-                <textarea id="coachesInput" oninput="sync()" placeholder="Dave Prichard - Head Coach..."></textarea>
+                <label><b>Coaching Staff</b></label>
+                <textarea id="coachesInput" oninput="sync()" placeholder="Coach 1, Coach 2..."></textarea>
             </div>
         </div>
         <div style="margin-top:15px">
-            <label><b>Roster Players</b></label>
+            <label><b>Roster Players</b> (Max 48 recommended)</label>
             <textarea id="rosterInput" oninput="sync()" placeholder="#2 Charlie Loftin, #3 Ethan Frederick..."></textarea>
         </div>
         <button onclick="downloadPDF()">GENERATE 3-UP LEGAL PDF</button>
