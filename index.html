@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Triple Baseball Lineup Card - Bold Headers</title>
+    <title>Triple Baseball Lineup Card - Unified Branding</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         body { font-family: "Arial Narrow", Arial, sans-serif; background: #f0f0f0; margin: 0; padding: 20px; }
@@ -30,7 +30,9 @@
 
         .card {
             flex: 1; height: 100%;
-            border: 2px solid #000; padding: 8px;
+            /* Border color now dynamic via JS */
+            border: 2.5px solid #000; 
+            padding: 8px;
             display: flex; flex-direction: column;
             position: relative; box-sizing: border-box;
             overflow: hidden;
@@ -52,7 +54,6 @@
         
         .lineup-table { width: 100%; border-collapse: collapse; margin-bottom: 5px; table-layout: fixed; }
         
-        /* Bolding Table Headers */
         .lineup-table th { 
             border: 1.5px solid #000; font-size: 10pt; height: 24px; padding: 0 4px; 
             font-weight: bold; 
@@ -60,11 +61,9 @@
         
         .lineup-table td { border: 1.5px solid #000; font-size: 10pt; height: 24px; padding: 0 4px; }
         
-        /* Bolding Number Column */
         .col-num { width: 25px; text-align: center; font-weight: bold; }
         .col-pos { width: 35px; text-align: center; font-weight: bold; } 
 
-        /* Bolding Section Labels */
         .section-label { font-size: 10pt; font-weight: bold; text-align: center; margin-top: 5px; }
         
         .coaches-list { display: grid; grid-template-columns: 1fr 1fr; margin: 2px 0; line-height: 1.1; }
@@ -99,7 +98,6 @@
             display: flex; align-items: center; padding-top: 5px; 
         }
         
-        /* Bolding Footer Labels */
         .sig-wrapper { display: flex; flex-grow: 1; align-items: baseline; margin-right: 20px; font-weight: bold; }
         .sig-line { flex-grow: 1; border-bottom: 1px solid #000; margin-left: 5px; min-width: 50px; }
         .date-box { white-space: nowrap; display: flex; align-items: baseline; font-weight: bold; }
@@ -109,7 +107,7 @@
 <body>
 
     <div class="controls">
-        <h2>Triple Lineup Card Generator (Bold Headers)</h2>
+        <h2>Triple Lineup Card (Unified Branding)</h2>
         <div class="input-grid">
             <div>
                 <label><b>School Name</b></label>
@@ -170,9 +168,9 @@
 
             let tableRows = "";
             for(let i=1; i<=9; i++) {
-                tableRows += `<tr><td class="col-num">${i}</td><td></td><td></td><td></td></tr>`;
+                tableRows += `<tr><td class="col-num" style="border-color:${fill}">${i}</td><td style="border-color:${fill}"></td><td style="border-color:${fill}"></td><td style="border-color:${fill}"></td></tr>`;
             }
-            tableRows += `<tr><td class="col-num"></td><td></td><td></td><td></td></tr>`;
+            tableRows += `<tr><td class="col-num" style="border-color:${fill}"></td><td style="border-color:${fill}"></td><td style="border-color:${fill}"></td><td style="border-color:${fill}"></td></tr>`;
 
             const cardHtml = `
                 <img src="${logoData}" class="watermark">
@@ -180,37 +178,40 @@
                     <div class="school-header" style="color: ${fill}; -webkit-text-stroke-color: ${outline};">
                         ${school}
                     </div>
-                    <table class="lineup-table">
+                    <table class="lineup-table" style="border-color:${fill}">
                         <thead>
-                            <tr>
-                                <th class="col-num">#</th>
-                                <th>Player</th>
-                                <th class="col-pos">POS</th>
-                                <th>Substitution</th>
+                            <tr style="border-color:${fill}">
+                                <th class="col-num" style="border-color:${fill}">#</th>
+                                <th style="border-color:${fill}">Player</th>
+                                <th class="col-pos" style="border-color:${fill}">POS</th>
+                                <th style="border-color:${fill}">Substitution</th>
                             </tr>
                         </thead>
                         <tbody>${tableRows}</tbody>
                     </table>
-                    <div class="section-label">COACHES</div>
-                    <div class="coaches-list" style="font-size: ${cSize}pt;">
+                    <div class="section-label" style="color:${fill}">COACHES</div>
+                    <div class="coaches-list" style="font-size: ${cSize}pt; color:${fill}">
                         ${coachesRaw.map(c => `<div>${c.trim()}</div>`).join('')}
                     </div>
-                    <div class="section-label">ROSTER</div>
+                    <div class="section-label" style="color:${fill}">ROSTER</div>
                     <div class="roster-wrapper">
-                        <div class="roster-area" style="font-size: ${rSize}pt;">
+                        <div class="roster-area" style="font-size: ${rSize}pt; color:${fill}">
                             ${rosterRaw.map(p => `<div class="roster-player">${p.trim()}</div>`).join('')}
                         </div>
                     </div>
-                    <div class="footer">
-                        <div class="sig-wrapper"><span>Signature:</span><div class="sig-line"></div></div>
-                        <div class="date-box"><span>Date:</span><div class="date-line"></div></div>
+                    <div class="footer" style="color:${fill}">
+                        <div class="sig-wrapper"><span>Signature:</span><div class="sig-line" style="border-color:${fill}"></div></div>
+                        <div class="date-box"><span>Date:</span><div class="date-line" style="border-color:${fill}"></div></div>
                     </div>
                 </div>
             `;
 
-            document.getElementById('card1').innerHTML = cardHtml;
-            document.getElementById('card2').innerHTML = cardHtml;
-            document.getElementById('card3').innerHTML = cardHtml;
+            // Apply card border and content to all 3 cards
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(card => {
+                card.style.borderColor = outline;
+                card.innerHTML = cardHtml;
+            });
         }
 
         function downloadPDF() {
