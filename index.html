@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Triple Baseball Lineup Card - Extended Signature</title>
+    <title>Triple Baseball Lineup Card - Professional Format</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         body { font-family: "Arial Narrow", Arial, sans-serif; background: #f0f0f0; margin: 0; padding: 20px; }
@@ -43,7 +43,6 @@
             overflow: hidden;
         }
 
-        /* Watermark centered behind bottom sections */
         .watermark {
             position: absolute;
             bottom: 8%; 
@@ -80,22 +79,24 @@
         .roster-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; font-size: 7.5pt; line-height: 1.1; flex-grow: 1; margin-top: 5px; }
         .roster-col div { white-space: nowrap; overflow: hidden; }
 
-        /* Extended Signature Line CSS */
+        /* Signature Line Styling */
         .footer { 
             margin-top: auto; 
             font-size: 10pt; 
             display: flex; 
-            align-items: flex-end;
-            padding-top: 5px; 
+            align-items: center;
+            padding-top: 10px; 
         }
-        .sig-box { flex-grow: 1; margin-right: 15px; }
-        .date-box { white-space: nowrap; }
+        .sig-wrapper { display: flex; flex-grow: 1; align-items: baseline; margin-right: 20px; }
+        .sig-line { flex-grow: 1; border-bottom: 1px solid #000; margin-left: 5px; min-width: 50px; }
+        .date-box { white-space: nowrap; display: flex; align-items: baseline; }
+        .date-line { border-bottom: 1px solid #000; width: 80px; margin-left: 5px; }
     </style>
 </head>
 <body>
 
     <div class="controls">
-        <h2>Triple Lineup Generator (Long Signature)</h2>
+        <h2>Triple Lineup Generator (Pro Layout)</h2>
         <div class="input-grid">
             <div>
                 <label><b>School Name</b></label>
@@ -111,7 +112,7 @@
         </div>
         <div style="margin-top:15px">
             <label><b>Roster Players</b></label>
-            <textarea id="rosterInput" oninput="sync()" placeholder="#2 Charlie Loftin, #18 Wyatt Cross, #33 Colton Perkins..."></textarea>
+            <textarea id="rosterInput" oninput="sync()" placeholder="#2 Charlie Loftin, #18 Wyatt Cross..."></textarea>
         </div>
         <button onclick="downloadPDF()">GENERATE 3-UP LEGAL PDF</button>
     </div>
@@ -162,8 +163,14 @@
                         <div class="roster-col">${rosterRaw.slice(Math.ceil(rosterRaw.length/3)*2).map(p => `<div>${p.trim()}</div>`).join('')}</div>
                     </div>
                     <div class="footer">
-                        <div class="sig-box">Signature: ____________________________________________________</div>
-                        <div class="date-box">Date: ________</div>
+                        <div class="sig-wrapper">
+                            <span>Signature:</span>
+                            <div class="sig-line"></div>
+                        </div>
+                        <div class="date-box">
+                            <span>Date:</span>
+                            <div class="date-line"></div>
+                        </div>
                     </div>
                 </div>
             `;
@@ -177,7 +184,7 @@
             const element = document.getElementById('page-container');
             const opt = {
                 margin: 0,
-                filename: 'Triple_Lineup_Card_Legal.pdf',
+                filename: 'Lineup_Card_Legal.pdf',
                 image: { type: 'jpeg', quality: 1 },
                 html2canvas: { scale: 3, useCORS: true },
                 jsPDF: { unit: 'in', format: [14, 8.5], orientation: 'landscape' }
