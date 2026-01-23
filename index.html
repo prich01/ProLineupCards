@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Triple Baseball Lineup Card - Dynamic Centered Roster</title>
+    <title>Triple Baseball Lineup Card - Full Control</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         body { font-family: "Arial Narrow", Arial, sans-serif; background: #f0f0f0; margin: 0; padding: 20px; }
@@ -15,7 +15,8 @@
         @media print { .controls { display: none; } }
 
         .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        .color-inputs { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+        .setting-row { display: flex; gap: 20px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+        .slider-group { display: flex; flex-direction: column; gap: 2px; }
         textarea { width: 100%; height: 100px; font-family: monospace; box-sizing: border-box; }
         button { background: #d32f2f; color: white; padding: 15px; width: 100%; border: none; cursor: pointer; font-size: 18px; margin-top: 10px; font-weight: bold; }
 
@@ -57,26 +58,20 @@
 
         .section-label { font-size: 10pt; font-weight: bold; text-align: center; margin-top: 8px; }
         
-        .coaches-list { display: grid; grid-template-columns: 1fr 1fr; font-size: 8.5pt; margin: 4px 0; line-height: 1.1; }
+        .coaches-list { display: grid; grid-template-columns: 1fr 1fr; margin: 4px 0; line-height: 1.1; }
         
-        /* Updated Roster Logic: Flex wrapping for centered vertical flow */
         .roster-area {
             display: flex;
             flex-direction: column;
             flex-wrap: wrap;
             justify-content: flex-start;
-            align-content: center; /* This centers the columns as a group */
-            font-size: 7.5pt;
-            line-height: 1.25;
+            align-content: center;
             flex-grow: 1;
             margin-top: 5px;
-            max-height: 190px; /* Forces wrap to next column */
+            max-height: 190px;
+            line-height: 1.25;
         }
-        .roster-player { 
-            width: 30%; /* Ensures 3 columns max */
-            white-space: nowrap; 
-            padding-right: 10px;
-        }
+        .roster-player { width: 32%; white-space: nowrap; padding-right: 5px; }
 
         .footer { 
             margin-top: auto; font-size: 10pt; 
@@ -91,25 +86,35 @@
 <body>
 
     <div class="controls">
-        <h2>Triple Lineup Generator (Centered Dynamic Columns)</h2>
+        <h2>Triple Lineup Card Generator</h2>
         <div class="input-grid">
             <div>
                 <label><b>School Name</b></label>
                 <input type="text" id="schoolInput" placeholder="BEARDEN" style="width:100%" oninput="sync()">
-                <div class="color-inputs">
-                    <div><label><small>Fill</small></label><input type="color" id="fillColor" value="#000000" oninput="sync()"></div>
-                    <div><label><small>Outline</small></label><input type="color" id="outlineColor" value="#000000" oninput="sync()"></div>
+                
+                <div class="setting-row">
+                    <div><label><small>Fill</small></label><br><input type="color" id="fillColor" value="#000000" oninput="sync()"></div>
+                    <div><label><small>Outline</small></label><br><input type="color" id="outlineColor" value="#000000" oninput="sync()"></div>
+                    <div class="slider-group">
+                        <label><small>Coach Font Size</small></label>
+                        <input type="range" id="coachSize" min="6" max="14" value="8" step="0.5" oninput="sync()">
+                    </div>
+                    <div class="slider-group">
+                        <label><small>Roster Font Size</small></label>
+                        <input type="range" id="rosterSize" min="5" max="12" value="7" step="0.5" oninput="sync()">
+                    </div>
                 </div>
-                <br><label><b>Logo (Watermark)</b></label>
+                <br>
+                <label><b>Logo (Watermark)</b></label>
                 <input type="file" id="logoInput" accept="image/*" onchange="loadLogo(event)">
             </div>
             <div>
-                <label><b>Coaching Staff</b></label>
-                <textarea id="coachesInput" oninput="sync()" placeholder="Coach 1, Coach 2..."></textarea>
+                <label><b>Coaching Staff</b> (Comma/New Line)</label>
+                <textarea id="coachesInput" oninput="sync()" placeholder="Dave Prichard - Head Coach..."></textarea>
             </div>
         </div>
         <div style="margin-top:15px">
-            <label><b>Roster Players</b> (Comma or New Line separated)</label>
+            <label><b>Roster Players</b></label>
             <textarea id="rosterInput" oninput="sync()" placeholder="#2 Charlie Loftin, #3 Ethan Frederick..."></textarea>
         </div>
         <button onclick="downloadPDF()">GENERATE 3-UP LEGAL PDF</button>
@@ -134,6 +139,9 @@
             const school = document.getElementById('schoolInput').value || "BEARDEN";
             const fill = document.getElementById('fillColor').value;
             const outline = document.getElementById('outlineColor').value;
+            const cSize = document.getElementById('coachSize').value;
+            const rSize = document.getElementById('rosterSize').value;
+            
             const coachesRaw = document.getElementById('coachesInput').value.split(/,|\n/).filter(x => x.trim());
             const rosterRaw = document.getElementById('rosterInput').value.split(/,|\n/).filter(x => x.trim());
 
@@ -156,9 +164,11 @@
                         <tbody>${tableRows}</tbody>
                     </table>
                     <div class="section-label">COACHES</div>
-                    <div class="coaches-list">${coachesRaw.map(c => `<div>${c.trim()}</div>`).join('')}</div>
+                    <div class="coaches-list" style="font-size: ${cSize}pt;">
+                        ${coachesRaw.map(c => `<div>${c.trim()}</div>`).join('')}
+                    </div>
                     <div class="section-label">ROSTER</div>
-                    <div class="roster-area">
+                    <div class="roster-area" style="font-size: ${rSize}pt;">
                         ${rosterRaw.map(p => `<div class="roster-player">${p.trim()}</div>`).join('')}
                     </div>
                     <div class="footer">
