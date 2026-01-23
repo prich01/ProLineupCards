@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Triple Baseball Lineup Card - Smart Alignment</title>
+    <title>Triple Baseball Lineup Card - Clean Roster</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         body { font-family: "Arial Narrow", Arial, sans-serif; background: #f0f0f0; margin: 0; padding: 20px; }
@@ -60,10 +60,9 @@
         
         .coaches-list { display: grid; grid-template-columns: 1fr 1fr; margin: 2px 0; line-height: 1.1; }
         
-        /* The Outer container allows the roster to look centered when small */
         .roster-wrapper {
             display: flex;
-            justify-content: center; /* Centers the whole block */
+            justify-content: center;
             flex-grow: 1;
         }
 
@@ -72,11 +71,11 @@
             flex-direction: column;
             flex-wrap: wrap;
             justify-content: flex-start;
-            align-content: flex-start; /* Forces left-to-right column addition */
+            align-content: flex-start;
             margin-top: 2px;
             max-height: 265px; 
             line-height: 1.1;
-            width: 100%; /* Allows it to take full width when 3 columns are needed */
+            width: 100%;
         }
         
         .roster-player { 
@@ -85,10 +84,8 @@
             padding: 0 8px;
             box-sizing: border-box;
         }
-        
-        /* Divider logic */
-        .roster-player:nth-child(n+17) { border-left: 0.5px solid #ccc; }
-        .roster-player:nth-child(n+33) { border-left: 0.5px solid #ccc; }
+
+        /* Dividers removed from here */
 
         .footer { 
             margin-top: auto; font-size: 10pt; 
@@ -103,7 +100,7 @@
 <body>
 
     <div class="controls">
-        <h2>Triple Lineup Card (Smart Roster Alignment)</h2>
+        <h2>Triple Lineup Card Generator</h2>
         <div class="input-grid">
             <div>
                 <label><b>School Name</b></label>
